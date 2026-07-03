@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spintech — Estratégia de Posicionamento Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#050e1a;
+    --navy-900:#0a1e33;
+    --navy-800:#12293f;
+    --navy-700:#1c3a54;
+    --red-600:#d31f35;
+    --red-500:#e8384c;
+    --red-100:#fbe4e6;
+    --ink-50:#f5f6f8;
+    --ink-100:#eceef1;
+    --paper:#fdfdfc;
+    --slate-400:#8b98aa;
+    --slate-600:#5a6779;
+    --slate-800:#2b3543;
+    --white:#ffffff;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;} }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--slate-800);
+    font-family:'Inter',sans-serif;
+    font-size:16px;
+    line-height:1.6;
+  }
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif; margin:0; color:var(--navy-900); letter-spacing:-0.01em;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+
+  /* progress bar */
+  #progress{position:fixed;top:0;left:0;height:3px;background:var(--red-600);width:0%;z-index:200;transition:width .1s linear;}
+
+  /* sidebar nav */
+  #sidenav{
+    position:fixed; top:0; left:0; height:100vh; width:88px;
+    background:var(--navy-950); z-index:150;
+    display:flex; flex-direction:column; align-items:center;
+    padding:28px 0; gap:6px;
+    border-right:1px solid rgba(255,255,255,.06);
+  }
+  #sidenav .brand{width:34px;height:34px;margin-bottom:22px;flex-shrink:0;}
+  #sidenav .brand svg{width:100%;height:100%;}
+  .navtrack{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:0;}
+  .navtrack::before{
+    content:"";position:absolute;left:50%;top:14px;bottom:14px;width:1px;
+    background:rgba(255,255,255,.12); transform:translateX(-50%);
+  }
+  .navdot{
+    position:relative; width:100%; padding:14px 0; display:flex; flex-direction:column;
+    align-items:center; cursor:pointer; background:none; border:none; color:var(--slate-400);
+    font-family:'JetBrains Mono',monospace; font-size:11px;
+  }
+  .navdot .pt{
+    width:9px;height:9px;border-radius:50%;background:var(--navy-800);
+    border:1px solid rgba(255,255,255,.25); margin-bottom:6px; transition:all .25s ease; z-index:2;
+  }
+  .navdot span{writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:.08em;opacity:.55;transition:opacity .25s ease;}
+  .navdot.active .pt{background:var(--red-600);border-color:var(--red-600);box-shadow:0 0 0 4px rgba(211,31,53,.18);}
+  .navdot.active span{opacity:1;color:var(--white);}
+  .navdot:hover .pt{border-color:var(--red-500);}
+
+  #mobilenav{display:none;}
+
+  main{margin-left:88px;}
+
+  /* hero */
+  .hero{
+    background:linear-gradient(160deg,var(--navy-950) 0%,var(--navy-900) 55%,var(--navy-800) 100%);
+    color:var(--white); padding:110px 64px 90px; position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;right:-120px;top:-120px;width:480px;height:480px;
+    border-radius:50%;background:radial-gradient(circle,rgba(211,31,53,.18),transparent 70%);
+  }
+  .hero .eyebrow{font-family:'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--red-500);font-size:12px;margin-bottom:22px;display:block;}
+  .hero h1{font-size:clamp(34px,5vw,58px);line-height:1.05;color:var(--white);max-width:820px;}
+  .hero h1 em{font-style:normal;color:var(--red-500);}
+  .hero p.lead{max-width:620px;color:var(--slate-400);font-size:18px;margin-top:24px;line-height:1.6;}
+  .hero .metabar{display:flex;gap:40px;margin-top:56px;flex-wrap:wrap;position:relative;z-index:2;}
+  .hero .metabar div{border-left:2px solid var(--red-600);padding-left:14px;}
+  .hero .metabar .k{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--slate-400);text-transform:uppercase;}
+  .hero .metabar .v{font-family:'Space Grotesk',sans-serif;font-size:17px;color:var(--white);margin-top:4px;}
+
+  /* chapter divider */
+  .chapter-open{
+    background:var(--navy-900); color:var(--white); padding:70px 64px 56px;
+    display:flex; align-items:flex-end; gap:28px; position:relative; overflow:hidden;
+  }
+  .chapter-open .num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:88px;color:var(--navy-700);line-height:1;}
+  .chapter-open .txt .eyebrow{font-family:'JetBrains Mono',monospace;letter-spacing:.14em;color:var(--red-500);font-size:12px;text-transform:uppercase;}
+  .chapter-open .txt h2{font-size:clamp(24px,3.4vw,38px);color:var(--white);margin-top:8px;}
+  .chapter-open .txt p{color:var(--slate-400);margin-top:10px;max-width:640px;font-size:15px;}
+
+  section.chapter{scroll-margin-top:20px;}
+  .chapter-body{padding:56px 64px 20px;max-width:1180px;}
+
+  .block{margin-bottom:52px;}
+  .block h3{font-size:22px;margin-bottom:14px;}
+  .block h3 .tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--red-600);border:1px solid var(--red-600);border-radius:20px;padding:2px 10px;margin-right:10px;vertical-align:middle;letter-spacing:.04em;}
+  .block h4{font-size:16px;color:var(--navy-800);margin:22px 0 8px;}
+  .block p{color:var(--slate-600);max-width:820px;}
+  .block ul{color:var(--slate-600);padding-left:20px;max-width:760px;}
+  .block li{margin-bottom:4px;}
+
+  .callout{
+    background:var(--red-100); border-left:3px solid var(--red-600); padding:18px 22px;
+    margin:18px 0; max-width:760px; border-radius:0 var(--radius) var(--radius) 0;
+  }
+  .callout p{color:var(--navy-900); margin:0; font-size:15px;}
+  .callout .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--red-600);margin-bottom:6px;display:block;}
+
+  .insight{
+    background:var(--navy-900); color:var(--white); padding:34px 38px; border-radius:2px;
+    margin:26px 0; max-width:820px;
+  }
+  .insight .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--red-500);margin-bottom:10px;display:block;}
+  .insight p{color:var(--ink-100);margin:0 0 10px;font-size:15.5px;}
+  .insight p:last-child{margin-bottom:0;}
+  .insight strong{color:var(--white);}
+
+  /* tables */
+  .table-wrap{overflow-x:auto;margin:16px 0 8px;border:1px solid var(--ink-100);}
+  table.dt{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px;}
+  table.dt th{
+    background:var(--navy-900); color:var(--white); text-align:left; padding:12px 16px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.05em; font-weight:500;
+  }
+  table.dt td{padding:12px 16px;border-top:1px solid var(--ink-100);vertical-align:top;color:var(--slate-800);}
+  table.dt tr:nth-child(even) td{background:var(--ink-50);}
+  table.dt td.strong{font-weight:600;color:var(--navy-900);}
+  table.dt td .stars{color:var(--red-600);letter-spacing:1px;}
+
+  /* pill list */
+  .pillrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+  .pill{background:var(--ink-50);border:1px solid var(--ink-100);padding:5px 12px;border-radius:20px;font-size:13px;color:var(--slate-600);}
+
+  /* two col grid */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr;}}
+  .card{border:1px solid var(--ink-100);padding:20px 22px;background:var(--white);}
+  .card h4{margin-top:0;}
+
+  /* checklist */
+  .checklist{list-style:none;padding:0;max-width:520px;}
+  .checklist li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--ink-100);color:var(--slate-700);font-size:14.5px;}
+  .checklist li::before{content:"";width:14px;height:14px;border:1.5px solid var(--red-600);flex-shrink:0;}
+
+  /* funnel row */
+  .funnel{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red-600);text-transform:uppercase;letter-spacing:.05em;margin:10px 0;flex-wrap:wrap;}
+  .funnel .arrow{color:var(--slate-400);}
+
+  /* editorial line cards */
+  .eline{border:1px solid var(--ink-100);margin-bottom:18px;}
+  .eline-head{display:flex;justify-content:space-between;align-items:center;background:var(--navy-900);color:var(--white);padding:16px 22px;}
+  .eline-head h4{color:var(--white);margin:0;font-size:17px;}
+  .eline-head .pct{font-family:'JetBrains Mono',monospace;font-size:22px;color:var(--red-500);}
+  .eline-body{padding:20px 22px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:22px;}
+  @media (max-width:800px){.eline-body{grid-template-columns:1fr;}}
+  .eline-body .col .lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;color:var(--red-600);letter-spacing:.06em;margin-bottom:6px;display:block;}
+
+  /* persona cards */
+  .persona{border:1px solid var(--ink-100);margin-bottom:16px;}
+  .persona-head{display:flex;align-items:center;gap:16px;padding:18px 22px;cursor:pointer;background:var(--white);}
+  .persona-head .idx{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;color:var(--ink-100);width:44px;}
+  .persona-head .who{flex:1;}
+  .persona-head .who .name{font-family:'Space Grotesk',sans-serif;font-size:19px;color:var(--navy-900);}
+  .persona-head .who .sub{font-size:13px;color:var(--slate-400);margin-top:2px;}
+  .persona-head .chev{font-family:'JetBrains Mono',monospace;color:var(--red-600);transition:transform .25s ease;font-size:18px;}
+  .persona.open .chev{transform:rotate(45deg);}
+  .persona-body{max-height:0;overflow:hidden;transition:max-height .35s ease;background:var(--ink-50);}
+  .persona.open .persona-body{max-height:1400px;}
+  .persona-body-inner{padding:6px 22px 26px;display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  @media (max-width:760px){.persona-body-inner{grid-template-columns:1fr;}}
+  .persona-body-inner h5{font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--red-600);margin:14px 0 6px;}
+  .persona-body-inner p, .persona-body-inner ul{margin:0;font-size:14px;color:var(--slate-600);}
+  .persona-quote{grid-column:1/-1;background:var(--navy-900);color:var(--white);padding:16px 20px;font-style:normal;font-family:'Space Grotesk',sans-serif;font-size:16px;margin-top:6px;}
+  .persona-quote span{color:var(--red-500);}
+
+  /* accordion chapters (bible) */
+  .accbook{border:1px solid var(--ink-100);margin-bottom:14px;}
+  .acc-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;cursor:pointer;background:var(--navy-900);color:var(--white);}
+  .acc-head .t{display:flex;align-items:center;gap:14px;}
+  .acc-head .cnum{font-family:'JetBrains Mono',monospace;color:var(--red-500);font-size:13px;}
+  .acc-head h4{color:var(--white);margin:0;font-size:16.5px;}
+  .acc-head .chev{color:var(--red-500);font-family:'JetBrains Mono',monospace;transition:transform .25s ease;}
+  .accbook.open .chev{transform:rotate(45deg);}
+  .acc-body{max-height:0;overflow:hidden;transition:max-height .4s ease;}
+  .accbook.open .acc-body{max-height:2000px;}
+
+  /* series cards */
+  .series-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  @media (max-width:900px){.series-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:520px){.series-grid{grid-template-columns:1fr;}}
+  .series-card{border:1px solid var(--ink-100);padding:20px;background:var(--white);}
+  .series-card .ico{font-size:22px;}
+  .series-card h5{font-family:'Space Grotesk',sans-serif;font-size:15.5px;color:var(--navy-900);margin:10px 0 6px;}
+  .series-card p{font-size:13px;color:var(--slate-600);margin:0;}
+
+  footer{background:var(--navy-950);color:var(--slate-400);padding:52px 64px;font-size:13px;}
+  footer .fbrand{color:var(--white);font-family:'Space Grotesk',sans-serif;font-size:18px;margin-bottom:6px;}
+
+  @media (max-width:900px){
+    #sidenav{display:none;}
+    #mobilenav{
+      display:flex; position:sticky; top:0; z-index:150; background:var(--navy-950);
+      overflow-x:auto; padding:10px 14px; gap:8px; border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    #mobilenav button{
+      flex-shrink:0;background:var(--navy-800);color:var(--slate-400);border:1px solid rgba(255,255,255,.1);
+      font-family:'JetBrains Mono',monospace;font-size:11px;padding:8px 14px;border-radius:20px;white-space:nowrap;
+    }
+    #mobilenav button.active{background:var(--red-600);color:var(--white);border-color:var(--red-600);}
+    main{margin-left:0;}
+    .hero, .chapter-open, .chapter-body, footer{padding-left:24px;padding-right:24px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<nav id="sidenav" aria-label="Navegação de capítulos">
+  <div class="brand">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M20 38C22 25 32 18 48 18H88C88 18 87 26 78 28H50C44 28 40 31 44 35L60 45H24C21 43 20 41 20 38Z" fill="#D31F35"/>
+      <path d="M80 62C78 75 68 82 52 82H12C12 82 13 74 22 72H50C56 72 60 69 56 65L40 55H76C79 57 80 59 80 62Z" fill="#D31F35"/>
+    </svg>
+  </div>
+  <div class="navtrack" id="navtrack"></div>
+</nav>
+
+<div id="mobilenav"></div>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <span class="eyebrow">Estratégia de Posicionamento Digital · SPINTECH Bem-estar &amp; Performance</span>
+    <h1>Performance <em>Inteligente</em>: o território que nenhum concorrente ocupa.</h1>
+    <p class="lead">Estratégia completa de conteúdo — da inteligência competitiva à Temporada 1 de publicações — construída para posicionar a Spintech como o único studio de Brasília que une ciência, tecnologia, dados e acompanhamento nutricional em um único método.</p>
+    <div class="metabar">
+      <div><div class="k">Preparado para</div><div class="v">SPINTECH Studio</div></div>
+      <div><div class="k">Cidade</div><div class="v">Brasília — Asa Norte</div></div>
+      <div><div class="k">Escopo</div><div class="v">Benchmark → Perfil → Linhas Editoriais → Personas → Ativação → Temporada 1</div></div>
+    </div>
+  </section>
+
+  <!-- 01 BENCHMARK -->
+  <section class="chapter" id="ch1">
+    <div class="chapter-open">
+      <div class="num">01</div>
+      <div class="txt">
+        <span class="eyebrow">Ponto de partida</span>
+        <h2>Inteligência Competitiva</h2>
+        <p>Antes de criar qualquer conteúdo, mapeamos como especialistas de referência e os principais concorrentes da Spintech se comunicam — para identificar exatamente o espaço que ainda não foi ocupado.</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="block">
+        <h3><span class="tag">Especialistas</span>Benchmark dos Especialistas</h3>
+        <p>Perfis de referência no nicho de corrida, nutrição e performance — analisados pelo tipo de conteúdo que produzem e pelo que gera mais engajamento para eles.</p>
+        <div class="table-wrap" id="tbl-specialists"></div>
+      </div>
+
+      <div class="block">
+        <h3><span class="tag">Concorrentes</span>Benchmark dos Concorrentes</h3>
+        <p>Velocity e Spincycle são <strong>referências de mercado</strong> — não concorrentes diretos. Race Bootcamp e Velocity compartilham o mesmo operador (Beon Studios). Kapela Gym (grafado "Capella Hyrox" no briefing original) representa o universo de treino funcional/Hyrox.</p>
+        <div class="table-wrap" id="tbl-competitors"></div>
+      </div>
+
+      <div class="block">
+        <h3>Comparativo dos Pilares de Comunicação</h3>
+        <p>Avaliação de cada concorrente nos pilares que mais importam para o posicionamento da Spintech.</p>
+        <div class="table-wrap" id="tbl-pillars"></div>
+      </div>
+
+      <div class="grid2 block">
+        <div class="card">
+          <h4>O que cada concorrente faz melhor</h4>
+          <div class="table-wrap" id="tbl-strengths"></div>
+        </div>
+        <div class="card">
+          <h4>O que nenhum deles comunica bem</h4>
+          <div class="table-wrap" id="tbl-gaps"></div>
+        </div>
+      </div>
+
+      <div class="grid2 block">
+        <div class="card">
+          <h4>O que devemos modelar</h4>
+          <div class="table-wrap" id="tbl-model"></div>
+        </div>
+        <div class="card">
+          <h4>O que devemos evitar</h4>
+          <div class="table-wrap" id="tbl-avoid"></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>A Grande Oportunidade da Spintech</h3>
+        <div class="table-wrap" id="tbl-opportunity"></div>
+      </div>
+
+      <div class="block">
+        <h3>Síntese Estratégica</h3>
+        <div class="table-wrap" id="tbl-synthesis"></div>
+      </div>
+
+      <div class="insight">
+        <span class="lbl">Insight estratégico final</span>
+        <p>Os concorrentes conquistam alunos principalmente pela <strong>experiência, energia e senso de comunidade</strong>. Esses atributos devem inspirar a Spintech em eventos, relacionamento e identidade.</p>
+        <p>Mas nenhum deles comunica de forma consistente um <strong>processo estruturado de acompanhamento da evolução do aluno</strong>, integrando tecnologia, interpretação profissional e ajustes contínuos.</p>
+        <p>Esse é o território que a Spintech pode ocupar: em vez de competir pela "melhor aula", ser reconhecida como o lugar onde <strong>cada treino é acompanhado, interpretado e utilizado para construir uma evolução real e sustentável.</strong></p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 02 REESTRUTURAÇÃO DO PERFIL -->
+  <section class="chapter" id="ch2">
+    <div class="chapter-open">
+      <div class="num">02</div>
+      <div class="txt">
+        <span class="eyebrow">Preparando a casa</span>
+        <h2>Reestruturação Estratégica do Instagram</h2>
+        <p>Antes de publicar qualquer conteúdo novo, o perfil precisa comunicar com clareza a proposta de valor da Spintech e facilitar a conversão de visitante em aluno.</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="block">
+        <h3>Diagnóstico Atual</h3>
+        <p>O perfil tem boa identidade visual e transmite profissionalismo — mas a comunicação ainda está centrada na estrutura física, nos equipamentos e nas modalidades. Isso faz a Spintech parecer um studio boutique tradicional, quando na realidade oferece um acompanhamento muito mais completo. A reorganização desloca o foco <strong>da estrutura para a transformação das pessoas.</strong></p>
+      </div>
+
+      <div class="block">
+        <h3>Objetivos da Reestruturação</h3>
+        <ul>
+          <li>Tornar o posicionamento da marca mais claro</li>
+          <li>Comunicar os diferenciais da Spintech</li>
+          <li>Facilitar a decisão pela aula experimental</li>
+          <li>Reforçar autoridade</li>
+          <li>Humanizar a marca</li>
+          <li>Organizar melhor as informações para novos visitantes</li>
+        </ul>
+      </div>
+
+      <div class="grid2 block">
+        <div class="card">
+          <h4>Foto de Perfil</h4>
+          <p><strong>Situação atual:</strong> identidade consistente, mas o logotipo perde legibilidade quando reduzido ao tamanho do Instagram.</p>
+          <p><strong>Recomendação:</strong> versão simplificada da marca, com alto contraste, fácil leitura e boa visualização em tamanho reduzido.</p>
+        </div>
+        <div class="card">
+          <h4>Nome do Perfil</h4>
+          <p>O @ está adequado. O campo "Nome" pode ser otimizado com palavras-chave de busca:</p>
+          <div class="pillrow">
+            <span class="pill">Spintech | Performance e Bem-estar</span>
+            <span class="pill">Spintech | Bike • Funcional • Corrida</span>
+            <span class="pill">Spintech | Performance Inteligente</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Bio</h3>
+        <p>A bio deve responder rapidamente: quem somos, o que fazemos, para quem fazemos e como começar.</p>
+        <div class="grid2" style="grid-template-columns:1fr 1fr 1fr;display:grid;gap:16px;">
+          <div class="card"><h4 style="font-size:14px;">Opção 1 — Comercial</h4><p style="font-size:13.5px;">Sua evolução tem método.<br>🚴 Bike Indoor · 💪 Funcional · 🏃 Corrida<br>📊 Tecnologia + acompanhamento especializado<br>📍 Asa Norte<br>👇 Agende sua aula experimental</p></div>
+          <div class="card"><h4 style="font-size:14px;">Opção 2 — Institucional</h4><p style="font-size:13.5px;">Treinos inteligentes para quem busca saúde, performance e qualidade de vida.<br>🚴 Bike · 💪 Funcional · 🏃 Corrida<br>📈 Tecnologia que acompanha sua evolução<br>📍 Asa Norte<br>⬇️ Agende sua experiência</p></div>
+          <div class="card" style="border-color:var(--red-600);"><h4 style="font-size:14px;color:var(--red-600);">Opção 3 — Recomendada</h4><p style="font-size:13.5px;">Treinar é só o começo. Evoluir é o objetivo.<br>🚴 Bike · 💪 Funcional · 🏃 Corrida<br>📊 Tecnologia + equipe especializada<br>📍 Asa Norte<br>👇 Agende sua aula experimental</p></div>
+        </div>
+        <p style="margin-top:14px;font-size:14px;"><strong>Link da bio:</strong> priorizar WhatsApp e a página da aula experimental, reunindo aula experimental, planos, localização, horários e contato em um único link.</p>
+      </div>
+
+      <div class="block">
+        <h3>Destaques</h3>
+        <p>Os destaques deixam de ser apenas informativos e passam a apresentar a marca, nesta ordem:</p>
+        <div class="pillrow">
+          <span class="pill">1. Comece Aqui</span>
+          <span class="pill">2. Experiência</span>
+          <span class="pill">3. Professores</span>
+          <span class="pill">4. Resultados</span>
+          <span class="pill">5. Tecnologia</span>
+          <span class="pill">6. Comunidade</span>
+          <span class="pill">7. Planos</span>
+          <span class="pill">8. FAQ</span>
+          <span class="pill">9. Localização</span>
+        </div>
+      </div>
+
+      <div class="grid2 block">
+        <div class="card">
+          <h4>Organização do Feed</h4>
+          <p>Hoje o feed é dominado por imagens de estrutura. A recomendação é equilibrar com pessoas, professores, alunos, histórias, conteúdo educativo, tecnologia e comunidade — muito mais do que equipamentos. A identidade visual (cores, iluminação, ambiente) é mantida; a evolução acontece pela narrativa.</p>
+        </div>
+        <div class="card">
+          <h4>Conteúdos Fixados</h4>
+          <p><strong>Post 1:</strong> Quem é a Spintech? (apresentação institucional)</p>
+          <p><strong>Post 2:</strong> Por que treinamos diferente? (acompanhamento, tecnologia, professores, experiência)</p>
+          <p><strong>Post 3:</strong> Como começar? (aula experimental, passo a passo)</p>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Organização dos Stories</h3>
+        <p>Estrutura diária, sempre mostrando: bastidores, professores, alunos, treinos acontecendo, tecnologia em uso, perguntas e respostas, enquetes e convites para a aula experimental. Objetivo: mostrar movimento, pessoas e rotina.</p>
+      </div>
+
+      <div class="insight">
+        <span class="lbl">Primeira impressão desejada</span>
+        <p>Ao entrar no perfil, o visitante deve pensar: <strong>"Aqui existe um acompanhamento que eu não encontro em uma academia comum."</strong></p>
+        <p>Não queremos "academia bonita." Queremos: <strong>"Aqui parece existir um método."</strong></p>
+      </div>
+
+      <div class="block">
+        <h3>Checklist Antes do Lançamento</h3>
+        <ul class="checklist" id="checklist"></ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 03 LINHAS EDITORIAIS -->
+  <section class="chapter" id="ch3">
+    <div class="chapter-open">
+      <div class="num">03</div>
+      <div class="txt">
+        <span class="eyebrow">Estrutura de conteúdo</span>
+        <h2>Linhas Editoriais da Spintech</h2>
+        <p>Cinco linhas editoriais, distribuídas por percentual — não por dia fixo — para dar flexibilidade diante de campanhas, eventos e gravações.</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="block">
+        <h3>Distribuição Estratégica</h3>
+        <div class="table-wrap" id="tbl-distribution"></div>
+      </div>
+
+      <div class="block">
+        <h3>As Cinco Linhas Editoriais</h3>
+        <div id="editorial-lines"></div>
+      </div>
+
+      <div class="grid2 block">
+        <div class="card">
+          <h4>Frequência Recomendada</h4>
+          <div class="table-wrap" id="tbl-frequency"></div>
+          <p style="margin-top:10px;font-size:13.5px;">Total: 5 conteúdos principais por semana, além dos Stories diários — suficiente para manter consistência e qualidade sem sobrecarregar a equipe.</p>
+        </div>
+        <div class="card">
+          <h4>Exemplo de Distribuição Semanal</h4>
+          <div class="table-wrap" id="tbl-weekly"></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Matriz de Conteúdo</h3>
+        <p>Cada linha editorial cobre diferentes estágios da jornada do cliente:</p>
+        <div class="table-wrap" id="tbl-matrix"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 04 PERSONAS -->
+  <section class="chapter" id="ch4">
+    <div class="chapter-open">
+      <div class="num">04</div>
+      <div class="txt">
+        <span class="eyebrow">Para quem falamos</span>
+        <h2>Personas Estratégicas</h2>
+        <p>Cinco personas construídas por comportamento, momento de vida e motivação — não apenas por idade ou gênero. Toque para expandir cada uma.</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div id="personas"></div>
+
+      <div class="block">
+        <h3>Comparativo das Personas</h3>
+        <div class="table-wrap" id="tbl-personas-compare"></div>
+      </div>
+
+      <div class="block">
+        <h3>Como as Personas Influenciam a Estratégia</h3>
+        <div class="table-wrap" id="tbl-personas-lines"></div>
+      </div>
+
+      <div class="insight">
+        <span class="lbl">Insight estratégico</span>
+        <p>Em vez de dizer que a empresa atende homens e mulheres de 30 a 60 anos, definimos o público assim:</p>
+        <p><strong>"A Spintech atende pessoas que chegaram a um momento da vida em que não querem apenas treinar. Elas querem ter certeza de que estão investindo seu tempo em um método que faz sentido, respeita sua rotina e entrega evolução real."</strong></p>
+        <p>Essa definição desloca o foco da idade para o comportamento — e comportamento gera muito mais conexão do que dados demográficos.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 05 PLANO DE ATIVAÇÃO -->
+  <section class="chapter" id="ch5">
+    <div class="chapter-open">
+      <div class="num">05</div>
+      <div class="txt">
+        <span class="eyebrow">Além do feed</span>
+        <h2>Plano Anual de Ativação da Marca</h2>
+        <p>Mais do que divulgar serviços, a Spintech deve criar motivos para que as pessoas falem sobre ela o ano inteiro — transformando experiências reais em marketing orgânico.</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="block">
+        <h3>Objetivos Estratégicos</h3>
+        <ul>
+          <li>Aumentar a retenção dos alunos</li>
+          <li>Criar oportunidades recorrentes de indicação</li>
+          <li>Fortalecer o senso de comunidade</li>
+          <li>Atrair novos públicos por meio de parcerias</li>
+          <li>Gerar conteúdo espontâneo</li>
+          <li>Transformar experiências em marketing orgânico</li>
+        </ul>
+      </div>
+
+      <div class="grid2 block">
+        <div class="card">
+          <h4>Ativações Próprias</h4>
+          <p><strong>Aulas temáticas:</strong> Halloween Ride, Neon Ride, Sunrise Ride, Black Ride, Christmas Ride.</p>
+          <p><strong>Open House:</strong> campanha "leve um amigo".</p>
+        </div>
+        <div class="card">
+          <h4>Produtos &amp; Experiências</h4>
+          <p><strong>Aula Corporativa:</strong> integração, qualidade de vida, endomarketing.</p>
+          <p><strong>Aula VIP:</strong> grupo fechado, amigos, família, treino personalizado.</p>
+          <p><strong>Aniversário Spintech:</strong> playlist personalizada, fotos, brinde, coffee break.</p>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Programa de Parcerias Estratégicas</h3>
+        <p>Um ecossistema de marcas que compartilham o mesmo público:</p>
+        <div class="pillrow">
+          <span class="pill">Moda fitness &amp; casual</span>
+          <span class="pill">Alimentação saudável (cafés, restaurantes, marmitas, açaí, sucos)</span>
+          <span class="pill">Estética (clínicas, dermatologistas, massagem, fisioterapia)</span>
+          <span class="pill">Psicólogos</span>
+          <span class="pill">Corrida (lojas, assessorias, eventos, maratonas)</span>
+          <span class="pill">Empresas (programas corporativos)</span>
+        </div>
+      </div>
+
+      <div class="grid2 block">
+        <div class="card">
+          <h4>Programa de Embaixadores Spintech</h4>
+          <p>Alunos, médicos, influenciadores locais, empresários, profissionais da saúde e corredores — escolhidos não pelo número de seguidores, mas por influência local, credibilidade, participação e afinidade com a marca.</p>
+        </div>
+        <div class="card">
+          <h4>Programa "Aluno Embaixador"</h4>
+          <p>Nem todo influenciador precisa ser famoso: muitos alunos têm excelente networking. Eles falam da Spintech para sua rede e, em contrapartida, recebem benefícios — gerando prova social e abrindo portas para públicos que ainda não conhecem a marca. Categorias: Embaixador Performance, Bem-estar, Corrida e Comunidade.</p>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Calendário Agosto a Dezembro</h3>
+        <div class="table-wrap" id="tbl-calendar"></div>
+      </div>
+
+      <div class="block">
+        <h3>Campanhas Permanentes</h3>
+        <div class="pillrow">
+          <span class="pill">Indique um Amigo — aluno ganha benefícios</span>
+          <span class="pill">Aluno do Mês — reconhecimento</span>
+          <span class="pill">Transformação do Mês — história real</span>
+          <span class="pill">Professor da Semana — humanização</span>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Conteúdo Gerado por Cada Ativação</h3>
+        <div class="funnel">Making of <span class="arrow">→</span> Reels <span class="arrow">→</span> Depoimentos <span class="arrow">→</span> Fotos <span class="arrow">→</span> Stories <span class="arrow">→</span> Parceiros <span class="arrow">→</span> Aftermovie <span class="arrow">→</span> Entrevistas <span class="arrow">→</span> Conteúdo educativo</div>
+        <p style="font-size:14px;">Uma única ação gera conteúdo para semanas.</p>
+      </div>
+
+      <div class="block">
+        <h3>Roadmap de Implementação</h3>
+        <div class="table-wrap" id="tbl-roadmap"></div>
+      </div>
+
+      <div class="insight">
+        <span class="lbl">Recomendação estratégica</span>
+        <p>A Spintech não deve depender apenas do Instagram para criar conteúdo. Ela deve <strong>criar acontecimentos.</strong> Toda marca forte cria momentos; toda marca inesquecível cria tradições.</p>
+        <p>Em vez de perguntar "o que vamos postar esta semana?", a equipe passa a perguntar: <strong>"o que vamos fazer este mês que mereça ser contado?"</strong> O conteúdo deixa de ser inventado e passa a ser documentado.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 06 BÍBLIA DE CONTEÚDO -->
+  <section class="chapter" id="ch6">
+    <div class="chapter-open">
+      <div class="num">06</div>
+      <div class="txt">
+        <span class="eyebrow">Primeiros 30 conteúdos</span>
+        <h2>Temporada 1 — "A Evolução Começa Aqui"</h2>
+        <p>Os primeiros 30 conteúdos não vendem a Spintech: eles reposicionam a marca. Cada publicação prepara o terreno para a próxima, conduzindo o público por uma narrativa completa. Toque em cada capítulo para abrir.</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="callout">
+        <span class="lbl">Objetivo da temporada</span>
+        <p>Posicionar a Spintech como um centro de bem-estar e performance que une tecnologia, acompanhamento especializado e comunidade para entregar uma experiência de treino diferenciada.</p>
+      </div>
+
+      <div class="block">
+        <h3>Bíblia de Conteúdo — 6 Capítulos</h3>
+        <div id="bible"></div>
+      </div>
+
+      <div class="grid2 block">
+        <div class="card">
+          <h4>Distribuição por Linha Editorial</h4>
+          <div class="table-wrap" id="tbl-bible-line"></div>
+        </div>
+        <div class="card">
+          <h4>Distribuição por Formato</h4>
+          <div class="table-wrap" id="tbl-bible-format"></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>Objetivo de Cada Bloco</h3>
+        <div class="table-wrap" id="tbl-bible-blocks"></div>
+      </div>
+
+      <div class="block">
+        <h3>Séries Fixas</h3>
+        <p>Quatro séries recorrentes ao longo do ano, para criar reconhecimento imediato da marca:</p>
+        <div class="series-grid">
+          <div class="series-card"><div class="ico">📊</div><h5>Minuto da Evolução</h5><p>Vídeos rápidos (30–60s) explicando FTP, potência, recuperação, zonas de treino e evolução.</p></div>
+          <div class="series-card"><div class="ico">👥</div><h5>Histórias que Inspiram</h5><p>Depoimentos e jornadas reais de alunos: desafios, conquistas e transformações.</p></div>
+          <div class="series-card"><div class="ico">🎯</div><h5>Na Prática</h5><p>Como um treino acontece, como os professores acompanham e como a tecnologia é usada no dia a dia.</p></div>
+          <div class="series-card"><div class="ico">💡</div><h5>Mito ou Verdade?</h5><p>Quadro educativo desmistificando crenças sobre treino, emagrecimento, performance e saúde.</p></div>
+        </div>
+      </div>
+
+      <div class="insight">
+        <span class="lbl">Fechamento</span>
+        <p>A Temporada 1 transforma o Instagram em um canal de <strong>posicionamento contínuo</strong>, e não em uma sequência de publicações isoladas. Primeiro o público entende quem é a Spintech, depois conhece seus diferenciais, cria confiança, se identifica com as histórias e, por fim, sente vontade de experimentar.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <div class="fbrand">SPINTECH · Bem-estar &amp; Performance</div>
+    <div>Estratégia de Posicionamento Digital — preparado por TOQUE Marketing Digital.</div>
+  </footer>
+
+</main>
+
+<script>
+// ---------- DATA ----------
+const specialists = [
+  ["@dedecastroc","Corrida descomplicada","Explica temas técnicos de forma extremamente simples","Reels educativos, demonstrações, dicas","Erros, mitos e prevenção de lesões","Simplificar FTP, potência e zonas de treino"],
+  ["@treinadorpp","Corrida + rotina + humor","Personalidade forte e proximidade com o público","Bastidores, humor, rotina, lifestyle","Situações do cotidiano e memes","Mostrar mais professores, bastidores e o lado humano"],
+  ["@rodrigoamgoes","Nutrição baseada em evidências","Opinião fundamentada, interpreta a ciência","Estudos, análises, mitos e reações","Conteúdos polêmicos e mitos","Explicar o \"porquê\" da metodologia e dos dados"],
+  ["@natmosca","Saúde e performance","Storytelling e conexão emocional","Vídeos curtos, rotina, histórias","Conteúdo pessoal e educativo","Contar histórias reais de alunos"],
+  ["@cauelascala","Performance e treinamento","Comunicação extremamente visual","Educativo com demonstrações","Perguntas e explicações práticas","Ensinar por exemplos e comparações simples"],
+  ["@santiagopaesphd","Nutrição científica","Traduz artigos científicos em linguagem simples","Estudos científicos e educação","Conteúdo baseado em evidências","Séries sobre ciência aplicada ao treino"],
+  ["@institutobiomech","Biomecânica e prevenção de lesões","Resolve problemas pouco explorados","Biomecânica, movimento, prevenção","Conteúdo técnico simplificado","Conteúdos sobre movimento e mobilidade"],
+];
+const competitors = [
+  ["Velocity","Studio boutique premium focado em experiência","Comunidade, experiência sensorial, branding forte","Lifestyle, motivação, comunidade, energia","Fortalecer comunidade, criar eventos, mostrar mais pessoas do que estrutura"],
+  ["Spincycle","Ciclismo indoor premium com forte identidade","Experiência imersiva, ambientação, pertencimento","Conteúdo aspiracional e lifestyle","Investir em comunidade sem perder o foco na metodologia"],
+  ["Race Bootcamp","Performance via treinamento híbrido","Método, intensidade, evolução física","Técnico, desafios, performance","Explicar a metodologia de forma simples, mostrando evolução do aluno"],
+  ["Kapela (Hyrox)","Treinamento funcional voltado a competições","Comunidade forte, cultura esportiva, desafios","Performance, disciplina, eventos","Criar desafios internos e rankings que reforcem pertencimento"],
+];
+const pillars = [
+  ["Comunidade","★★★★★","★★★★★","★★★★","★★★★★","Criar comunidade baseada em evolução e acompanhamento"],
+  ["Branding","★★★★★","★★★★","★★★★","★★★★","Identidade visual e narrativa ainda mais consistente"],
+  ["Experiência","★★★★★","★★★★★","★★★★","★★★★","Comunicar a experiência antes, durante e depois do treino"],
+  ["Ciência","★","★","★★","★★","Tornar ciência um diferencial competitivo da marca"],
+  ["Tecnologia","★★","★★","★","★","Comunicar tecnologia como ferramenta de evolução"],
+  ["Conteúdo educativo","★★","★","★★★","★★","Produzir conteúdo que ensine e gere autoridade"],
+  ["Humanização","★★★★","★★★★","★★★","★★★★","Dar protagonismo a professores e alunos"],
+  ["Prova social","★★★★★","★★★★","★★★★","★★★★","Mostrar histórias reais de evolução e acompanhamento"],
+];
+const strengths = [["Velocity","Constrói desejo de pertencimento"],["Spincycle","Cria experiência sensorial marcante"],["Race Bootcamp","Comunica intensidade e evolução física"],["Kapela","Engaja por desafios e espírito de comunidade"]];
+const gaps = [["Acompanhamento individual","Mostrar como professores acompanham a evolução de cada aluno"],["Interpretação dos dados","Explicar como os dados orientam decisões de treino"],["Integração treino + nutrição","Demonstrar a atuação conjunta da equipe multidisciplinar"],["Tecnologia aplicada ao resultado","Traduzir ICG, Moovz e FTP em benefícios reais"],["Evolução mensurável","Mostrar indicadores de evolução ao longo do tempo"],["Recuperação e prevenção","Conteúdos sobre descanso, mobilidade e constância"],["Educação baseada em evidências","Tornar a ciência acessível ao público leigo"]];
+const modelIt = [["Construção de comunidade","Eventos, desafios, pertencimento"],["Professores como protagonistas","Transformar a equipe em porta-vozes da marca"],["Conteúdo em vídeo","Priorizar Reels com linguagem simples e demonstrações"],["Experiência do aluno","Mostrar a jornada completa, não só a aula"],["Histórias reais","Documentar a evolução dos alunos ao longo do tempo"],["Identidade visual consistente","Manter padrão visual que fortaleça o reconhecimento"]];
+const avoidIt = [["Mostrar apenas equipamentos","Não cria conexão nem explica o diferencial"],["Conteúdo excessivamente motivacional","Gera pouco valor e não sustenta autoridade"],["Feed focado só no ambiente","O aluno quer ver pessoas e resultados"],["Comunicação genérica","Frases como \"supere seus limites\" não diferenciam a marca"],["Vendas constantes","Reduz engajamento e enfraquece a autoridade"]];
+const opportunity = [["Intensidade","Evolução"],["Experiência","Acompanhamento"],["Comunidade","Comunidade + evolução individual"],["Lifestyle","Ciência aplicada à vida real"],["Modalidades","Metodologia integrada"],["Equipamentos","Dados que orientam decisões"],["Professores","Especialistas que interpretam e ajustam o treino"]];
+const synthesis = [["Vendem a experiência do treino","Mostrar a jornada completa de evolução"],["Criam desejo pelo ambiente","Criar desejo pelos resultados e pelo acompanhamento"],["Comunicam intensidade","Comunicar inteligência e evolução contínua"],["Fortalecem a comunidade","Construir comunidade baseada em cuidado e acompanhamento"],["Mostram professores conduzindo aulas","Mostrar professores interpretando dados e orientando pessoas"],["Vendem aulas","Comunicar evolução integrada: tecnologia + equipe + acompanhamento"]];
+
+function renderTable(id, headers, rows, starCol){
+  let h = "<table class='dt'><thead><tr>"+headers.map(x=>`<th>${x}</th>`).join("")+"</tr></thead><tbody>";
+  rows.forEach(r=>{
+    h += "<tr>"+r.map((c,i)=>`<td class="${i===0?'strong':''}">${starCol && i>0 && i<r.length-1 ? `<span class="stars">${c}</span>` : c}</td>`).join("")+"</tr>";
+  });
+  h += "</tbody></table>";
+  document.getElementById(id).innerHTML = h;
+}
+
+renderTable("tbl-specialists", ["Especialista","Posicionamento","Diferencial","Conteúdo","O que engaja","Como a Spintech adapta"], specialists);
+renderTable("tbl-competitors", ["Concorrente","Posicionamento","Diferencial","Comunicação","O que a Spintech pode adaptar"], competitors);
+renderTable("tbl-pillars", ["Aspecto","Velocity","Spincycle","Race Bootcamp","Kapela","Oportunidade para a Spintech"], pillars, true);
+renderTable("tbl-strengths", ["Concorrente","Principal força"], strengths);
+renderTable("tbl-gaps", ["Tema","Oportunidade"], gaps);
+renderTable("tbl-model", ["Estratégia observada","Como adaptar"], modelIt);
+renderTable("tbl-avoid", ["Estratégia observada","Motivo"], avoidIt);
+renderTable("tbl-opportunity", ["Concorrentes comunicam","Spintech deve comunicar"], opportunity);
+renderTable("tbl-synthesis", ["Concorrentes","Spintech deve fazer"], synthesis);
+
+// Checklist
+const checklistItems = ["Revisar foto de perfil","Atualizar bio","Organizar destaques","Criar capas padronizadas para os destaques","Atualizar link da bio","Fixar três publicações estratégicas","Revisar identidade visual do feed","Organizar Stories em destaque","Atualizar informações de contato","Revisar CTA do WhatsApp"];
+document.getElementById("checklist").innerHTML = checklistItems.map(i=>`<li>${i}</li>`).join("");
+
+// Editorial lines
+const distribution = [["Evolução Inteligente","Construir autoridade","30%"],["Pessoas & Comunidade","Criar conexão","25%"],["Experiência Spintech","Gerar desejo","20%"],["Bem-estar em Movimento","Educar e gerar valor","15%"],["Experimente a Evolução","Gerar matrículas","10%"]];
+renderTable("tbl-distribution", ["Linha editorial","Objetivo","Percentual"], distribution);
+
+const lines = [
+  {name:"Evolução Inteligente", pct:"30%", obj:"Construir autoridade, mostrar a ciência por trás dos treinos, ensinar sem parecer aula.", assuntos:"Potência, FTP, frequência cardíaca, zonas de treino, recuperação, mobilidade, força, condicionamento, dados do treino, mitos", formatos:"Reels, Carrossel, Stories", cta:"Salve · Compartilhe · Envie para alguém", funil:"Atrair → Educar → Autoridade"},
+  {name:"Pessoas & Comunidade", pct:"25%", obj:"Mostrar que a Spintech é feita de pessoas, criar identificação e pertencimento.", assuntos:"Histórias de alunos, bastidores, professores, equipe, eventos, datas comemorativas, desafios, conquistas", formatos:"Reels, Stories, Fotos", cta:"Comente · Marque alguém · Conte sua experiência", funil:"Conectar → Fidelizar → Indicação"},
+  {name:"Experiência Spintech", pct:"20%", obj:"Vender sensação e transformação — não equipamento.", assuntos:"Como funciona uma aula, chegada, ambiente, energia, tecnologia, professores acompanhando, aula experimental", formatos:"Reels cinematográficos, Stories, vídeos curtos", cta:"Agende sua experiência", funil:"Desejo → Conversão"},
+  {name:"Bem-estar em Movimento", pct:"15%", obj:"Ajudar as pessoas mesmo antes de se tornarem alunas, gerar valor.", assuntos:"Alimentação, sono, recuperação, hábitos, bem-estar, longevidade, sedentarismo, qualidade de vida", formatos:"Carrosséis, Reels, Stories", cta:"Salve · Compartilhe", funil:"Autoridade → Relacionamento → Reconhecimento"},
+  {name:"Experimente a Evolução", pct:"10%", obj:"Transformar seguidores em alunos.", assuntos:"Aula experimental, planos, convites, eventos, vagas, campanhas, resultados, depoimentos", formatos:"Reels, Stories, Feed", cta:"Agende uma aula · Chame no WhatsApp", funil:"Conversão"},
+];
+document.getElementById("editorial-lines").innerHTML = lines.map(l=>`
+  <div class="eline">
+    <div class="eline-head"><h4>${l.name}</h4><span class="pct mono">${l.pct}</span></div>
+    <div class="eline-body">
+      <div class="col"><span class="lbl">Objetivo</span><p style="font-size:14px;margin:0;">${l.obj}</p></div>
+      <div class="col"><span class="lbl">Assuntos</span><p style="font-size:13.5px;margin:0;color:var(--slate-600);">${l.assuntos}</p></div>
+      <div class="col"><span class="lbl">Formatos &amp; CTA</span><p style="font-size:13.5px;margin:0 0 6px;">${l.formatos}</p><p style="font-size:13.5px;margin:0;color:var(--red-600);">${l.cta}</p><p class="mono" style="font-size:11px;margin-top:8px;color:var(--slate-400);">${l.funil}</p></div>
+    </div>
+  </div>`).join("");
+
+renderTable("tbl-frequency", ["Formato","Frequência"], [["Reels","3 por semana"],["Carrosséis","1 por semana"],["Foto / Post institucional","1 por semana"],["Stories","Diariamente (10 a 15)"]]);
+renderTable("tbl-weekly", ["Dia","Linha editorial","Formato"], [["Segunda","Evolução Inteligente","Reels"],["Terça","Pessoas & Comunidade","Stories + Feed"],["Quarta","Experiência Spintech","Reels"],["Quinta","Bem-estar em Movimento","Carrossel"],["Sexta","Experimente a Evolução","Reels ou Feed"]]);
+renderTable("tbl-matrix", ["Linha editorial","Atrai","Educa","Conecta","Converte","Fideliza"], [
+  ["Evolução Inteligente","✓","✓","–","–","✓"],
+  ["Pessoas & Comunidade","–","–","✓","–","✓"],
+  ["Experiência Spintech","✓","–","✓","✓","–"],
+  ["Bem-estar em Movimento","✓","✓","✓","–","✓"],
+  ["Experimente a Evolução","–","–","–","✓","–"],
+]);
+
+// Personas
+const personas = [
+  {n:"01", name:"O Executivo de Alta Performance", sub:"Rafael · 35–50 anos · alta renda", dores:"Falta de tempo, estresse, sedentarismo crescente, energia baixa, dores nas costas", objetivos:"Melhorar disposição, reduzir estresse, manter produtividade, envelhecer com saúde", medos:"Lesões, perder tempo, pagar e não frequentar", compra:"Atendimento personalizado, treino rápido, acompanhamento, resultado", conteudo:"Performance, produtividade, saúde, ciência, tecnologia, hábitos", frase:"Você não precisa treinar mais tempo. Você precisa treinar melhor."},
+  {n:"02", name:"A Mulher que Busca Qualidade de Vida", sub:"Mariana · 30–50 anos", dores:"Falta de energia, cansaço, pouco tempo, ansiedade, rotina corrida", objetivos:"Saúde, bem-estar, emagrecer, dormir melhor, ter disposição", medos:"Não manter frequência, lesionar, ser julgada", compra:"Ambiente acolhedor, comunidade, professores atentos, segurança", conteudo:"Rotina, bem-estar, alimentação, recuperação, histórias reais", frase:"Você não precisa ser perfeita. Só precisa começar."},
+  {n:"03", name:"O Ex-Atleta", sub:"Gustavo · 30–45 anos", dores:"Falta de condicionamento, frustração, medo de lesão, comparação com o passado", objetivos:"Recuperar performance, voltar a competir/correr, sentir-se forte novamente", medos:"Machucar-se, treinar errado", compra:"Acompanhamento, tecnologia, indicadores", conteudo:"FTP, potência, corrida, performance", frase:"Você não precisa voltar de onde parou. Precisa voltar da forma certa."},
+  {n:"04", name:"O Frustrado com Academia Tradicional", sub:"Juliana · 30–45 anos", dores:"Falta de motivação, ambiente impessoal, não sabe o que fazer", objetivos:"Criar rotina, ter acompanhamento, gostar de treinar", medos:"Repetir a mesma frustração de sempre", compra:"Método, comunidade, professores", conteudo:"Diferença entre academia e Spintech, como funciona, histórias", frase:"Você não precisa fazer isso sozinho."},
+  {n:"05", name:"O Adulto 40+ que Quer Envelhecer Bem", sub:"Ricardo / Patrícia · 40–60 anos", dores:"Mobilidade, dores, falta de condicionamento, sobrepeso", objetivos:"Saúde, longevidade, movimento, independência", medos:"Perder autonomia e mobilidade", compra:"Segurança, profissionais, confiança", conteudo:"Mobilidade, bem-estar, prevenção, ciência", frase:"Seu corpo pode evoluir em qualquer idade."},
+];
+document.getElementById("personas").innerHTML = personas.map(p=>`
+  <div class="persona" data-p>
+    <div class="persona-head" data-toggle>
+      <div class="idx mono">${p.n}</div>
+      <div class="who"><div class="name">${p.name}</div><div class="sub">${p.sub}</div></div>
+      <div class="chev">+</div>
+    </div>
+    <div class="persona-body">
+      <div class="persona-body-inner">
+        <div><h5>Principais dores</h5><p>${p.dores}</p></div>
+        <div><h5>Objetivos</h5><p>${p.objetivos}</p></div>
+        <div><h5>Medos</h5><p>${p.medos}</p></div>
+        <div><h5>O que faz comprar</h5><p>${p.compra}</p></div>
+        <div><h5>Conteúdos que consome</h5><p>${p.conteudo}</p></div>
+        <div><h5>&nbsp;</h5><p></p></div>
+        <div class="persona-quote">"${p.frase.split('.')[0]}.<span> ${p.frase.split('.').slice(1).join('.').trim()}</span>"</div>
+      </div>
+    </div>
+  </div>`).join("");
+
+renderTable("tbl-personas-compare", ["Persona","Objetivo principal","Maior dor","Conteúdo que mais atrai","Gatilho emocional"], [
+  ["Executivo","Otimizar tempo e alta performance","Falta de tempo","Performance, tecnologia, produtividade","Eficiência"],
+  ["Mulher Bem-estar","Recuperar saúde, energia e autoestima","Sobrecarga e falta de tempo","Bem-estar, rotina, histórias","Cuidado consigo mesma"],
+  ["Ex-atleta","Recuperar condicionamento","Medo de lesão e frustração","Performance, corrida, FTP","Superação"],
+  ["Frustrado com academias","Criar constância","Falta de acompanhamento","Método, comunidade, experiência","Pertencimento"],
+  ["Adulto 40+","Envelhecer com saúde e autonomia","Perda de mobilidade e disposição","Longevidade, prevenção, movimento","Qualidade de vida"],
+]);
+renderTable("tbl-personas-lines", ["Linha editorial","Persona principal"], [
+  ["Evolução Inteligente","Executivo, Ex-atleta e Adulto 40+"],
+  ["Pessoas & Comunidade","Mulher Bem-estar e Frustrado com academias"],
+  ["Experiência Spintech","Todas"],
+  ["Bem-estar em Movimento","Mulher Bem-estar e Adulto 40+"],
+  ["Experimente a Evolução","Todas, com foco em quem está considerando iniciar"],
+]);
+
+// Calendar
+renderTable("tbl-calendar", ["Mês","Tema central","Ações"], [
+  ["Agosto","Dia dos Pais","Desafio da Constância · Leve seu pai para treinar · Café dos Pais · Corrida em grupo"],
+  ["Setembro","Setembro Amarelo","Semana da Saúde Mental · Treino ao ar livre · Parceria com psicólogo · Aula Sunrise"],
+  ["Outubro","Outubro Rosa","Mulheres em Movimento · Aula exclusiva para mulheres · Café com nutricionista · Parceiros de estética"],
+  ["Novembro","Novembro Azul","Desafio Performance · Black Week Spintech · Aula temática · Evento corporativo"],
+  ["Dezembro","Fechamento do ano","Retrospectiva dos alunos · Premiação · Amigo secreto · Aula de Natal · Campanha \"Comece janeiro agora\""],
+]);
+
+renderTable("tbl-roadmap", ["Prazo","Ações"], [
+  ["Curto prazo (30 dias)","Criar calendário anual · Mapear parceiros estratégicos · Definir critérios do Programa de Embaixadores · Planejar a primeira ativação"],
+  ["Médio prazo (90 dias)","Realizar os primeiros eventos · Firmar ao menos 5 parcerias locais · Lançar o \"Aluno Embaixador\" · Testar uma experiência corporativa"],
+  ["Longo prazo (12 meses)","Consolidar calendário proprietário de eventos · Rede estável de parceiros · Eventos como fonte de aquisição · Comunidade como maior ativo da marca"],
+]);
+
+// Bible chapters
+const bible = [
+  {title:"Quem Somos (Posicionamento)", items:[
+    ["01","Posicionamento","Você acha que conhece a Spintech?","Reels","Quebrar percepções e despertar curiosidade"],
+    ["02","Marca","Nossa história: da Go Bike à Spintech","Carrossel","Humanizar a marca e apresentar sua evolução"],
+    ["03","Posicionamento","Por que deixamos de ser apenas um studio de bike?","Reels","Explicar a transformação da marca"],
+    ["04","Pessoas","Conheça quem faz a Spintech acontecer","Estático","Apresentar equipe e criar conexão"],
+    ["05","Posicionamento","O que significa Bem-estar & Performance para nós?","Reels","Apresentar os valores e a visão da marca"],
+  ]},
+  {title:"Por Que Treinamos Diferente", items:[
+    ["06","Evolução Inteligente","Treinar é fácil. Evoluir exige método.","Reels","Introduzir o conceito de acompanhamento"],
+    ["07","Ciência","Você sabe se está treinando na intensidade certa?","Reels","Gerar reflexão e apresentar o monitoramento"],
+    ["08","Tecnologia","Como a tecnologia trabalha a seu favor durante o treino","Carrossel","Mostrar benefícios da tecnologia"],
+    ["09","Pessoas","O que os professores observam que você talvez nunca tenha percebido","Reels","Valorizar o acompanhamento humano"],
+    ["10","Bem-estar","Quanto custa treinar sem acompanhamento?","Estático","Mostrar o valor da metodologia sem vender diretamente"],
+  ]},
+  {title:"Conheça a Experiência Spintech", items:[
+    ["11","Experiência","O que acontece antes, durante e depois da sua aula?","Reels","Mostrar a jornada do aluno"],
+    ["12","Experiência","Como funciona uma aula de Spin Ride?","Reels","Apresentar a modalidade e seus diferenciais"],
+    ["13","Experiência","Como funciona uma aula de Run Tech?","Reels","Mostrar a integração entre corrida e tecnologia"],
+    ["14","Experiência","Como funciona uma aula de Rum Tech (Funcional)","Reels","Explicar a metodologia do funcional"],
+    ["15","Tecnologia","Por que cada treino deixa um registro da sua evolução?","Carrossel","Introduzir os aplicativos e dados do treino"],
+  ]},
+  {title:"A Ciência da Evolução", items:[
+    ["16","Ciência","O que é FTP e por que ele importa?","Reels","Explicar um conceito técnico de forma simples"],
+    ["17","Ciência","Potência: o indicador que vale mais do que velocidade","Reels","Mostrar como a potência ajuda a evoluir"],
+    ["18","Ciência","Calorias não contam toda a história","Carrossel","Educar sobre qualidade do treino"],
+    ["19","Tecnologia","Como o ICG e o Moovz ajudam os professores a cuidar de você","Reels","Mostrar tecnologia como ferramenta de cuidado"],
+    ["20","Bem-estar","Treinar forte ou treinar certo?","Estático","Quebrar crenças e reforçar o posicionamento"],
+  ]},
+  {title:"Pessoas Transformam Pessoas", items:[
+    ["21","Comunidade","Por que nossos alunos continuam voltando?","Reels","Mostrar retenção e pertencimento"],
+    ["22","Pessoas","História de evolução de um aluno","Reels","Criar identificação através de um caso real"],
+    ["23","Comunidade","Mais do que colegas de treino, uma comunidade","Estático","Reforçar o ambiente e o vínculo entre alunos"],
+    ["24","Bastidores","Um dia na Spintech","Reels","Humanizar a operação e mostrar rotina"],
+    ["25","Pessoas","O que significa fazer parte da Spintech?","Carrossel","Fortalecer o sentimento de pertencimento"],
+  ]},
+  {title:"O Convite", items:[
+    ["26","Conversão","Como funciona sua primeira aula?","Reels","Reduzir objeções e mostrar o processo"],
+    ["27","Conversão","Quem pode treinar na Spintech?","Estático","Quebrar barreiras e ampliar o público"],
+    ["28","Conversão","5 motivos para experimentar a Spintech","Carrossel","Consolidar os diferenciais da marca"],
+    ["29","Comunidade","O melhor momento para começar é agora","Reels","Incentivar a ação com um tom inspirador"],
+    ["30","Conversão","Venha viver essa experiência","Reels","Fechar a temporada com convite para aula experimental"],
+  ]},
+];
+document.getElementById("bible").innerHTML = bible.map((c,ci)=>`
+  <div class="accbook" data-book>
+    <div class="acc-head" data-toggle>
+      <div class="t"><span class="cnum mono">CAP. ${String(ci+1).padStart(2,'0')}</span><h4>${c.title}</h4></div>
+      <div class="chev">+</div>
+    </div>
+    <div class="acc-body">
+      <div class="table-wrap" style="border:none;margin:0;">
+        <table class="dt"><thead><tr><th>Nº</th><th>Linha editorial</th><th>Tema</th><th>Formato</th><th>Objetivo</th></tr></thead>
+        <tbody>${c.items.map(i=>`<tr><td class="mono strong">${i[0]}</td><td>${i[1]}</td><td class="strong">${i[2]}</td><td>${i[3]}</td><td>${i[4]}</td></tr>`).join("")}</tbody></table>
+      </div>
+    </div>
+  </div>`).join("");
+
+renderTable("tbl-bible-line", ["Linha editorial","Qtd."], [["Evolução Inteligente / Ciência","8"],["Experiência Spintech","5"],["Pessoas & Comunidade","8"],["Bem-estar","4"],["Conversão","5"]]);
+renderTable("tbl-bible-format", ["Formato","Qtd."], [["Reels","18"],["Carrosséis","6"],["Posts estáticos","6"]]);
+renderTable("tbl-bible-blocks", ["Bloco","Objetivo estratégico"], [
+  ["Capítulo 1","Fazer o público conhecer a Spintech e sua história"],
+  ["Capítulo 2","Mostrar por que a Spintech faz diferente"],
+  ["Capítulo 3","Apresentar a experiência de treino e os diferenciais"],
+  ["Capítulo 4","Construir autoridade por meio da ciência e da tecnologia aplicada"],
+  ["Capítulo 5","Humanizar a marca e fortalecer o senso de comunidade"],
+  ["Capítulo 6","Transformar confiança em ação, incentivando a aula experimental"],
+]);
+
+// ---------- NAV ----------
+const chapters = [
+  {id:"ch1", label:"Benchmark"},
+  {id:"ch2", label:"Perfil"},
+  {id:"ch3", label:"Linhas"},
+  {id:"ch4", label:"Personas"},
+  {id:"ch5", label:"Ativação"},
+  {id:"ch6", label:"Temporada 1"},
+];
+const navtrack = document.getElementById("navtrack");
+navtrack.innerHTML = chapters.map((c,i)=>`<button class="navdot" data-goto="${c.id}"><span class="pt"></span><span>${String(i+1).padStart(2,'0')} ${c.label}</span></button>`).join("");
+const mobilenav = document.getElementById("mobilenav");
+mobilenav.innerHTML = chapters.map((c,i)=>`<button data-goto="${c.id}">${String(i+1).padStart(2,'0')} ${c.label}</button>`).join("");
+
+document.querySelectorAll("[data-goto]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.getElementById(btn.getAttribute("data-goto")).scrollIntoView({behavior:"smooth"});
+  });
+});
+
+const dots = document.querySelectorAll(".navdot");
+const mbtns = document.querySelectorAll("#mobilenav button");
+const sections = chapters.map(c=>document.getElementById(c.id));
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const idx = sections.indexOf(e.target);
+      dots.forEach(d=>d.classList.remove("active"));
+      mbtns.forEach(d=>d.classList.remove("active"));
+      if(dots[idx]) dots[idx].classList.add("active");
+      if(mbtns[idx]) mbtns[idx].classList.add("active");
+    }
+  });
+}, {rootMargin:"-40% 0px -55% 0px"});
+sections.forEach(s=>observer.observe(s));
+
+// progress bar
+window.addEventListener("scroll", ()=>{
+  const h = document.documentElement;
+  const pct = (h.scrollTop)/(h.scrollHeight-h.clientHeight)*100;
+  document.getElementById("progress").style.width = pct+"%";
+});
+
+// accordions
+document.querySelectorAll(".persona-head, .acc-head").forEach(head=>{
+  head.addEventListener("click", ()=>{
+    head.parentElement.classList.toggle("open");
+  });
+});
+// open first persona and ALL bible chapters by default (Temporada 1 completa, visível sem precisar clicar)
+document.querySelector(".persona")?.classList.add("open");
+document.querySelectorAll(".accbook").forEach(b=>b.classList.add("open"));
+</script>
+
+</body>
+</html>
